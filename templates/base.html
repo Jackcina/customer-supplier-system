@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · Customer & Supplier Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=v('style.css')) }}">
+</head>
+<body data-page="{{ page }}" data-mode="{{ mode|default('') }}">
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu">Menu</button>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">Trade Ledger<small>Customers &amp; suppliers</small></div>
+    <nav>
+      
+      <a href="{{ url_for('dashboard') }}" class="{{ 'on' if active == 'dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('add_record') }}" class="{{ 'on' if active == 'add' }}">Add record</a>
+      <a href="{{ url_for('customers') }}" class="{{ 'on' if active == 'customers' }}">Customers</a>
+      <a href="{{ url_for('search_records') }}" class="{{ 'on' if active == 'search' }}">Search records</a>
+      <a href="{{ url_for('records') }}" class="{{ 'on' if active == 'records' }}">All records</a>
+      <a href="{{ url_for('product_quotes') }}"
+   class="{{ 'on' if active == 'product_quotes' }}">
+   Product Quotes
+</a>
+    </nav>
+    <div class="build">Build v3: multi-product form</div>
+  </aside>
+  <main>
+    <div id="load-error" class="flash error" hidden></div>
+    <div id="cfg-warning" class="flash error" hidden>Firebase is not configured yet. Open <b>static/firebase-config.js</b> and paste your Firebase web app config, then reload this page.</div>
+    <div id="flash-area"></div>
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+  <script>
+    function showLoadError(m){var e=document.getElementById("load-error");e.textContent=m;e.hidden=false;}
+    window.addEventListener("error",function(ev){
+      var t=ev.target;
+      showLoadError(t&&t.tagName==="SCRIPT"?"Could not load "+t.src+". Check your internet connection (Firebase loads from gstatic.com).":"Script error: "+(ev.message||"open the Console (F12)"));
+    },true);
+    window.addEventListener("unhandledrejection",function(ev){showLoadError("Error: "+((ev.reason&&ev.reason.message)||ev.reason));});
+    setTimeout(function(){if(!window.__appReady)showLoadError("The page script did not finish loading. Check your internet connection, press Ctrl+F5, and look for red errors in the Console (F12).");},6000);
+  </script>
+  <script type="module" src="{{ url_for('static', filename='script.js', v=v('script.js')) }}"></script>
+</body>
+</html>

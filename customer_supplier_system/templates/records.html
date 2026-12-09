@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% set titles = {'all': 'All records', 'customer': 'Customer search', 'supplier': 'Supplier search'} %}
+{% block title %}{{ titles[mode] }}{% endblock %}
+{% block content %}
+<h1>{{ titles[mode] }}</h1>
+{% if mode != 'all' %}
+<form method="get" class="search">
+  <input name="q" placeholder="{{ 'Customer name, e.g. acme' if mode == 'customer' else 'Supplier name, e.g. steel' }}" aria-label="Search" autofocus>
+  <button class="btn primary">Search</button>
+  <a class="btn" id="clear-btn" href="{{ request.path }}" hidden>Clear</a>
+</form>
+{% endif %}
+<p class="hint" id="count">Loading…</p>
+<div id="table-area"></div>
+{% endblock %}

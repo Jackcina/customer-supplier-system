@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ACTIVE: locked. Nobody can read or write, so the app cannot load data
+    // until YOU choose one of the options below and replace this block.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // OPTION A - signed-in users only (needs Firebase Authentication + a login page, not built yet):
+    // match /{document=**} { allow read, write: if request.auth != null; }
+
+    // OPTION B - public, anyone with your website link can read, edit and delete ALL data.
+    //            Not safe. Only for short throw-away testing with fake data:
+    // match /{document=**} { allow read, write: if request.time < timestamp.date(2026, 12, 10); }
+  }
+}

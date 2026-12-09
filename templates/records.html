@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% set titles = {
+  'all': 'All records',
+  'customer': 'Customer search',
+  'supplier': 'Supplier search',
+  'search': 'Search records'
+} %}
+
+{% block title %}{{ titles[mode] }}{% endblock %}
+
+{% block content %}
+
+<h1>{{ titles[mode] }}</h1>
+
+{% if mode != 'all' %}
+
+<form method="get" class="search">
+
+  {% if mode == 'search' %}
+  <select name="field" aria-label="Search by">
+    <option value="all">All fields</option>
+    <option value="customer">Customer name</option>
+    <option value="supplier">Supplier name</option>
+    <option value="product">Product name</option>
+  </select>
+  {% endif %}
+
+  <input
+    name="q"
+    value="{{ request.args.get('q', '') }}"
+    placeholder="Enter customer, supplier or product name"
+    aria-label="Search"
+    autofocus
+  >
+
+  <button class="btn primary">Search</button>
+
+  <a class="btn" id="clear-btn"
+     href="{{ request.path }}" hidden>Clear</a>
+
+</form>
+
+{% endif %}
+
+<p class="hint" id="count">Loading…</p>
+
+<div id="table-area"></div>
+
+{% endblock %}

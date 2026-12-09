@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Customer{% endblock %}
+{% block content %}
+<h1 id="cust-name">Customer</h1>
+<p class="hint" id="count">Loading…</p>
+<p class="row-links"><a class="btn primary" id="add-link" href="{{ url_for('add_record') }}">+ Add product</a>
+<a class="btn" href="{{ url_for('customers') }}">All customers</a></p>
+<div id="table-area"></div>
+{% endblock %}

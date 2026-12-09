@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Add record{% endblock %}
+{% block content %}
+<h1 id="form-title">Add record</h1>
+<p class="hint" id="form-hint">Enter the customer once, then list each product with its own supplier. Use “+ Add another product” for more rows. Prices are optional; enter both or neither.</p>
+<form class="panel entry-form" novalidate>
+  <label class="cust-field">Customer name
+    <input name="cust" list="custs" maxlength="100" required></label>
+  <h2 class="section-title">Product details</h2>
+  <div id="rows"></div>
+  <button type="button" class="btn" id="add-row">+ Add another product</button>
+  <div class="row">
+    <button class="btn primary" id="save-btn">Save record</button>
+    <a class="btn" id="cancel-btn" href="{{ url_for('records') }}" hidden>Cancel</a>
+  </div>
+  <datalist id="custs"></datalist>
+  <datalist id="supps"></datalist>
+</form>
+<template id="row-tpl">
+  <div class="product-row">
+    <div class="row-head"><span class="row-title">Product</span>
+      <button type="button" class="btn small danger remove-row" aria-label="Remove this product">Remove</button></div>
+    <label>Product name<input name="prod" maxlength="100" required></label>
+    <label>Supplier name<input name="supp" list="supps" maxlength="100" required></label>
+    <label>Customer price (CUSTPRICE)<input name="pprice" type="number" step="0.01" min="0"></label>
+    <label>Supplier price (SPRICE)<input name="sprice" type="number" step="0.01" min="0"></label>
+    <div class="row-preview"></div>
+  </div>
+</template>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<section class="stats">
+  <div><b id="stat-customers">–</b><span>Customers</span></div>
+  <div><b id="stat-products">–</b><span>Products</span></div>
+  <div><b id="stat-suppliers">–</b><span>Suppliers</span></div>
+  <div><b id="stat-records">–</b><span>Records</span></div>
+</section>
+<h2>Latest records</h2>
+<div id="table-area"></div>
+{% endblock %}

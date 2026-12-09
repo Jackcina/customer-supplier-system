@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Supplier Quotes{% endblock %}
+
+{% block content %}
+
+<h1>Supplier Quotes</h1>
+
+<p class="hint">Add suppliers and compare their prices.</p>
+
+<!-- Add Quotes Form -->
+<section class="quote-card">
+
+  <h2>Add Product Quotes</h2>
+
+  <form id="quotes-form">
+
+    <label for="product-name">Product Name</label>
+    <input
+      type="text"
+      id="product-name"
+      placeholder="Enter product name"
+      required
+    >
+
+    <h3>Supplier Details</h3>
+
+    <div id="supplier-rows">
+      <div class="quote-row">
+        <input type="text" name="supplier"
+               placeholder="Supplier name" required>
+
+        <input type="number" name="price"
+               placeholder="Price" min="0"
+               step="0.01" required>
+
+        <button type="button"
+                class="btn danger remove-supplier" hidden>
+          Remove
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="btn" id="add-supplier">
+      + Add Supplier
+    </button>
+
+    <br><br>
+
+    <button type="submit" class="btn primary" id="save-quotes">
+      Save Quotes
+    </button>
+
+  </form>
+
+  <div id="quotes-message"></div>
+
+</section>
+
+<!-- Saved Quotes -->
+<section class="saved-quotes-section">
+
+  <h2>Saved Supplier Quotes</h2>
+
+  <p class="hint" id="quotes-count">Loading...</p>
+
+  <div id="quotes-display"></div>
+
+</section>
+
+{% endblock %}

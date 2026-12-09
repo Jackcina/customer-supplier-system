@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · Customer & Supplier Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-page="{{ page }}" data-mode="{{ mode|default('') }}">
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu">Menu</button>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">Trade Ledger<small>Customers &amp; suppliers</small></div>
+    <nav>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'on' if active == 'dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('add_record') }}" class="{{ 'on' if active == 'add' }}">Add record</a>
+      <a href="{{ url_for('customers') }}" class="{{ 'on' if active == 'customers' }}">Customers</a>
+      <a href="{{ url_for('search_customer') }}" class="{{ 'on' if active == 'customer' }}">Customer search</a>
+      <a href="{{ url_for('search_supplier') }}" class="{{ 'on' if active == 'supplier' }}">Supplier search</a>
+      <a href="{{ url_for('records') }}" class="{{ 'on' if active == 'records' }}">All records</a>
+    </nav>
+  </aside>
+  <main>
+    <div id="cfg-warning" class="flash error" hidden>Firebase is not configured yet. Open <b>static/firebase-config.js</b> and paste your Firebase web app config, then reload this page.</div>
+    <div id="flash-area"></div>
+    {% block content %}{% endblock %}
+  </main>
+  <script type="module" src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
