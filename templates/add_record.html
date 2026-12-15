@@ -6,9 +6,9 @@
     <div class="row-head"><span class="row-title">Product 1</span>
       <button type="button" class="btn small danger remove-row" aria-label="Remove this product" hidden>Remove</button></div>
     <label>Product name<input name="prod" maxlength="100" required></label>
+    <label>Customer price<input name="pprice" type="number" step="0.01" min="0"></label>
     <label>Supplier name<input name="supp" list="supps" maxlength="100" required></label>
-    <label>Product price (CUSTPRICE)<input name="pprice" type="number" step="0.01" min="0"></label>
-    <label>Supplier price (SPRICE)<input name="sprice" type="number" step="0.01" min="0"></label>
+    <label>Supplier price<input name="sprice" type="number" step="0.01" min="0"></label>
     <div class="row-preview">Diff and % appear when both prices are entered.</div>
   </div>
 {% endmacro %}

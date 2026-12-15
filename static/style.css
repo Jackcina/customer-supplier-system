@@ -83,3 +83,13 @@ th.actions{text-align:right}
 .lowest-price td {
   color: #16743a;
 }
+/* Hide the up/down spinner arrows on number inputs (prices) */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}

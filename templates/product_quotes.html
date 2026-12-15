@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %}Supplier Quotes{% endblock %}
+{% block title %}Supplier Price{% endblock %}
 
 {% block content %}
 
-<h1>Supplier Quotes</h1>
+<h1>Supplier Price</h1>
 
 <p class="hint">Add suppliers and compare their prices.</p>
 
 <!-- Add Quotes Form -->
 <section class="quote-card">
 
-  <h2>Add Product Quotes</h2>
+  <h2>Add Supplier Prices</h2>
 
   <form id="quotes-form">
 
@@ -48,7 +48,7 @@
     <br><br>
 
     <button type="submit" class="btn primary" id="save-quotes">
-      Save Quotes
+      Save Supplier Prices
     </button>
 
   </form>
@@ -60,7 +60,15 @@
 <!-- Saved Quotes -->
 <section class="saved-quotes-section">
 
-  <h2>Saved Supplier Quotes</h2>
+  <h2>Saved Supplier Prices</h2>
+
+  <div class="search">
+    <input type="search" id="quote-search"
+           placeholder="Search by product or supplier name"
+           aria-label="Search saved supplier prices" autocomplete="off">
+    <button type="button" class="btn primary" id="quote-search-btn">Search</button>
+    <button type="button" class="btn" id="quote-search-clear" hidden>Clear</button>
+  </div>
 
   <p class="hint" id="quotes-count">Loading...</p>
 

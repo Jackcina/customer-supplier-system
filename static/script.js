@@ -36,7 +36,7 @@ const th = (t, c = "") => `<th class="${c}">${t}</th>`;
 
 // flat table (customer repeated per row): dashboard, all records, searches
 function tableHTML(rows) {
-  return wrap(th("Cust NM") + th("Prod NM") + th("CUSTPRICE", "num") + th("SUPP NM") + th("SPRICE", "num") +
+  return wrap(th("Customer Name") + th("Product Name") + th("Customer Price", "num") + th("Supplier Name") + th("Supplier Price", "num") +
     th("Diff", "num") + th("%", "num") + th("Actions", "actions"),
     rows.map(r => `<tr><td>${esc(r.customerName)}</td><td>${esc(r.productName)}</td><td class="num">${money(r.pprice)}</td>
     <td>${esc(r.supplierName)}</td><td class="num">${money(r.sprice)}</td>
@@ -45,10 +45,10 @@ function tableHTML(rows) {
 
 // one customer's products, each product next to its own supplier
 function detailHTML(rows) {
-  return wrap(th("Prod NM") + th("SUPP NM") + th("CUSTPRICE", "num") + th("SPRICE", "num") + th("Diff", "num") +
+  return wrap(th("Product Name") + th("Customer Price", "num") + th("Supplier Name") + th("Supplier Price", "num") + th("Diff", "num") +
     th("%", "num") + th("Actions", "actions"),
-    rows.map(r => `<tr><td>${esc(r.productName)}</td><td>${esc(r.supplierName)}</td>
-    <td class="num">${money(r.pprice)}</td><td class="num">${money(r.sprice)}</td>
+    rows.map(r => `<tr><td>${esc(r.productName)}</td><td class="num">${money(r.pprice)}</td>
+    <td>${esc(r.supplierName)}</td><td class="num">${money(r.sprice)}</td>
     <td class="num ${tone(r.diff)}">${signed(r.diff)}</td><td class="num ${tone(r.pct)}">${pctText(r)}</td>${actions(r)}</tr>`).join(""));
 }
 
@@ -221,7 +221,7 @@ function parseForm() {
       if (!Number.isFinite(v) || v < 0 || v > 1e12) { errors.push(tag + `${label} must be a number between 0 and 1,000,000,000,000.`); return NaN; }
       return Math.round(v * 100) / 100;
     };
-    const pprice = price("pprice", "product price"), sprice = price("sprice", "supplier price");
+    const pprice = price("pprice", "customer price"), sprice = price("sprice", "supplier price");
     if (!Number.isNaN(pprice) && !Number.isNaN(sprice) && (pprice === null) !== (sprice === null))
       errors.push(tag + "enter both prices or leave both blank.");
     if (prod && supp) {
@@ -289,12 +289,21 @@ async function productQuotesPage() {
   const count = $("#quotes-count");
 
   let quotes = await DB.listProductQuotes();
+  const searchBox = $("#quote-search");
+  const searchClear = $("#quote-search-clear");
 
-  // Display saved quotes grouped by product
+  // Display saved quotes grouped by product (filtered by the search box)
   function renderQuotes() {
     const groups = {};
+    const term = (searchBox ? searchBox.value : "").trim().toLowerCase();
+    if (searchClear) searchClear.hidden = !term;
+    const shown = term
+      ? quotes.filter(q =>
+          String(q.productName || "").toLowerCase().includes(term) ||
+          String(q.supplierName || "").toLowerCase().includes(term))
+      : quotes;
 
-    quotes.forEach(q => {
+    shown.forEach(q => {
       const key = String(q.productName).trim().toLowerCase();
 
       if (!groups[key]) {
@@ -309,12 +318,14 @@ async function productQuotesPage() {
 
     const products = Object.values(groups);
 
-    count.textContent =
-      `${quotes.length} supplier quotes across ${products.length} products`;
+    count.textContent = term
+      ? `${plural(shown.length, "supplier price")} across ${plural(products.length, "product")} matching "${searchBox.value.trim()}"`
+      : `${plural(quotes.length, "supplier price")} across ${plural(products.length, "product")}`;
 
     if (!products.length) {
-      display.innerHTML =
-        '<p class="empty">No supplier quotes saved yet.</p>';
+      display.innerHTML = term
+        ? '<p class="empty">No matching supplier prices found. Try another search.</p>'
+        : '<p class="empty">No supplier prices saved yet.</p>';
       return;
     }
 
@@ -469,6 +480,15 @@ async function productQuotesPage() {
       btn.disabled = false;
       showError(err);
     }
+  });
+
+  // Search saved supplier prices by product name or supplier name
+  searchBox?.addEventListener("input", renderQuotes);
+  $("#quote-search-btn")?.addEventListener("click", renderQuotes);
+  searchClear?.addEventListener("click", () => {
+    searchBox.value = "";
+    renderQuotes();
+    searchBox.focus();
   });
 
   // Show existing saved quotes when page opens
