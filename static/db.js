@@ -64,6 +64,7 @@ export async function saveProduct(d, id = null) {
   const rec = {
     customerId: c.id, customerName: c.name, productName: cleanName(d.prod), pprice: d.pprice,
     supplierId: s.id, supplierName: s.name, sprice: d.sprice, ...calc(d.pprice, d.sprice),
+    note: (d.note || "").trim(),
     updatedAt: Date.now(),
   };
   const batch = writeBatch(db);
@@ -103,6 +104,7 @@ export async function saveProducts(custName, items) {
     batch.set(doc(collection(db, "products")), {
       customerId: c.id, customerName: c.name, productName: cleanName(it.prod), pprice: it.pprice,
       supplierId: s.id, supplierName: s.name, sprice: it.sprice, ...calc(it.pprice, it.sprice),
+      note: (it.note || "").trim(),
       createdAt: now + i, updatedAt: now,
     });
   });
@@ -145,6 +147,7 @@ export async function saveProductQuotes(productName, items) {
       productName: product,
       supplierName: supplier,
       price: Math.round(price * 100) / 100,
+      note: String(item.note || "").trim().slice(0, 500),
       createdAt: now + index
     });
   });

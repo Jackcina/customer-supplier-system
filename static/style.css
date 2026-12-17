@@ -62,6 +62,7 @@ th.actions{text-align:right}
 @media(max-width:800px){.product-row{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.product-row{grid-template-columns:1fr}}
 .build{position:absolute;bottom:14px;left:24px;font-size:.78rem;color:#9fbdbb}
+.product-row .note-field{grid-column:1/-1}
 .product-row label{min-width:0;justify-content:flex-end}.product-row input{width:100%;min-width:0}
 .quote-card {
   background: white;

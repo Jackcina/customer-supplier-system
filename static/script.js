@@ -37,19 +37,19 @@ const th = (t, c = "") => `<th class="${c}">${t}</th>`;
 // flat table (customer repeated per row): dashboard, all records, searches
 function tableHTML(rows) {
   return wrap(th("Customer Name") + th("Product Name") + th("Customer Price", "num") + th("Supplier Name") + th("Supplier Price", "num") +
-    th("Diff", "num") + th("%", "num") + th("Actions", "actions"),
+    th("Diff", "num") + th("%", "num") + th("Note") + th("Actions", "actions"),
     rows.map(r => `<tr><td>${esc(r.customerName)}</td><td>${esc(r.productName)}</td><td class="num">${money(r.pprice)}</td>
     <td>${esc(r.supplierName)}</td><td class="num">${money(r.sprice)}</td>
-    <td class="num ${tone(r.diff)}">${signed(r.diff)}</td><td class="num ${tone(r.pct)}">${pctText(r)}</td>${actions(r)}</tr>`).join(""));
+    <td class="num ${tone(r.diff)}">${signed(r.diff)}</td><td class="num ${tone(r.pct)}">${pctText(r)}</td><td>${esc(r.note || "")}</td>${actions(r)}</tr>`).join(""));
 }
 
 // one customer's products, each product next to its own supplier
 function detailHTML(rows) {
   return wrap(th("Product Name") + th("Customer Price", "num") + th("Supplier Name") + th("Supplier Price", "num") + th("Diff", "num") +
-    th("%", "num") + th("Actions", "actions"),
+    th("%", "num") + th("Note") + th("Actions", "actions"),
     rows.map(r => `<tr><td>${esc(r.productName)}</td><td class="num">${money(r.pprice)}</td>
     <td>${esc(r.supplierName)}</td><td class="num">${money(r.sprice)}</td>
-    <td class="num ${tone(r.diff)}">${signed(r.diff)}</td><td class="num ${tone(r.pct)}">${pctText(r)}</td>${actions(r)}</tr>`).join(""));
+    <td class="num ${tone(r.diff)}">${signed(r.diff)}</td><td class="num ${tone(r.pct)}">${pctText(r)}</td><td>${esc(r.note || "")}</td>${actions(r)}</tr>`).join(""));
 }
 
 // Delete one product record without confirmation
@@ -221,6 +221,8 @@ function parseForm() {
       if (!Number.isFinite(v) || v < 0 || v > 1e12) { errors.push(tag + `${label} must be a number between 0 and 1,000,000,000,000.`); return NaN; }
       return Math.round(v * 100) / 100;
     };
+    const note = g("note").trim();
+    if (note.length > 500) errors.push(tag + "note must be 500 characters or fewer.");
     const pprice = price("pprice", "customer price"), sprice = price("sprice", "supplier price");
     if (!Number.isNaN(pprice) && !Number.isNaN(sprice) && (pprice === null) !== (sprice === null))
       errors.push(tag + "enter both prices or leave both blank.");
@@ -229,7 +231,7 @@ function parseForm() {
       if (seen.has(k)) errors.push(tag + `${prod} from ${supp} is already listed in this form.`);
       seen.add(k);
     }
-    items.push({ prod, supp, pprice, sprice });
+    items.push({ prod, supp, pprice, sprice, note });
   });
   return { cust, items, errors };
 }
@@ -250,7 +252,7 @@ async function formPage() {
     const rec = await DB.getProduct(id);
     if (!rec) { flash("Record not found.", "error"); f.hidden = true; return; }
     f.cust.value = rec.customerName;
-    PR.fillFirst({ prod: rec.productName, supp: rec.supplierName, pprice: rec.pprice, sprice: rec.sprice });
+    PR.fillFirst({ prod: rec.productName, supp: rec.supplierName, pprice: rec.pprice, sprice: rec.sprice, note: rec.note || "" });
     $("#form-title").textContent = "Edit record"; $("#save-btn").textContent = "Save changes";
     $("#form-hint").textContent = "Editing one product record. Other products are not affected.";
     $("#cancel-btn").hidden = false; document.title = "Edit record · Customer & Supplier Management";
@@ -300,7 +302,8 @@ async function productQuotesPage() {
     const shown = term
       ? quotes.filter(q =>
           String(q.productName || "").toLowerCase().includes(term) ||
-          String(q.supplierName || "").toLowerCase().includes(term))
+          String(q.supplierName || "").toLowerCase().includes(term) ||
+          String(q.note || "").toLowerCase().includes(term))
       : quotes;
 
     shown.forEach(q => {
@@ -345,6 +348,7 @@ async function productQuotesPage() {
                 <tr>
                   <th>Supplier</th>
                   <th>Price</th>
+                  <th>Note</th>
                   <th>Status</th>
                   <th>Action</th>
                 </tr>
@@ -360,6 +364,7 @@ async function productQuotesPage() {
                       <tr class="${isLowest ? "lowest-price" : ""}">
                         <td>${esc(q.supplierName)}</td>
                         <td>${money(q.price)}</td>
+                        <td>${esc(q.note || "")}</td>
                         <td>${isLowest ? "★ Lowest" : "—"}</td>
                         <td>
                           <button
@@ -392,6 +397,9 @@ async function productQuotesPage() {
              placeholder="Price" min="0"
              step="0.01" required>
 
+      <input type="text" name="note" maxlength="500"
+             placeholder="Note (optional)">
+
       <button type="button"
               class="btn danger remove-supplier">
         Remove
@@ -418,7 +426,8 @@ async function productQuotesPage() {
 
     const items = [...rows.querySelectorAll(".quote-row")].map(row => ({
       supplier: row.querySelector('[name="supplier"]').value.trim(),
-      price: row.querySelector('[name="price"]').value
+      price: row.querySelector('[name="price"]').value,
+      note: row.querySelector('[name="note"]').value.trim()
     }));
 
     const button = $("#save-quotes");
@@ -441,6 +450,9 @@ async function productQuotesPage() {
           <input type="number" name="price"
                  placeholder="Price" min="0"
                  step="0.01" required>
+
+      <input type="text" name="note" maxlength="500"
+             placeholder="Note (optional)">
 
           <button type="button"
                   class="btn danger remove-supplier" hidden>

@@ -29,7 +29,7 @@
   }
 
   function setValues(row, vals) {
-    ["prod", "supp", "pprice", "sprice"].forEach(function (k) {
+    ["prod", "supp", "pprice", "sprice", "note"].forEach(function (k) {
       if (vals && vals[k] != null) field(row, k).value = vals[k];
     });
     preview(row);
